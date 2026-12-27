@@ -1,5 +1,7 @@
 name: archive-logs
 on:
+  schedule:
+    - cron: '45 8 27 12 *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -18,7 +20,7 @@ jobs:
     env:
       AWS_REGION: ap-south-1
       S3_BUCKET: ${{ vars.S3_BUCKET }}
-      DRY_RUN: ${{ inputs.dry_run }}
+      DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || inputs.dry_run }}
     steps:
       - uses: actions/checkout@v5
       - uses: aws-actions/configure-aws-credentials@v6
