@@ -17,9 +17,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       AWS_REGION: ap-south-1
-      INSTANCE_ID=$(aws ec2 describe-instances \
-  --filters "Name=tag:Name,Values=log-archive-server" "Name=instance-state-name,Values=running" \
-  --query 'Reservations[0].Instances[0].InstanceId' --output text)
       S3_BUCKET: ${{ vars.S3_BUCKET }}
       DRY_RUN: ${{ inputs.dry_run }}
     steps:
@@ -30,6 +27,9 @@ jobs:
           aws-region: ap-south-1
       - name: Run script on EC2
         run: |
+          INSTANCE_ID=$(aws ec2 describe-instances \
+            --filters "Name=tag:Name,Values=log-archive-server" "Name=instance-state-name,Values=running" \
+            --query 'Reservations[0].Instances[0].InstanceId' --output text)
           B64=$(base64 -w0 scripts/archive_logs.sh)
           CMD="echo $B64 | base64 -d | S3_BUCKET=$S3_BUCKET AWS_REGION=$AWS_REGION DRY_RUN=$DRY_RUN bash"
           ID=$(aws ssm send-command --instance-ids "$INSTANCE_ID" \
