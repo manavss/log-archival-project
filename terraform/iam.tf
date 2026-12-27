@@ -30,6 +30,11 @@ resource "aws_iam_role_policy" "s3" {
   })
 }
 
+resource "aws_iam_role_policy_attachment" "cloudwatch" {
+  role       = aws_iam_role.ec2.name
+  policy_arn = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"
+}
+
 # EC2 uses a role through an instance profile
 resource "aws_iam_instance_profile" "ec2" {
   name = "log-archive-ec2-profile"
